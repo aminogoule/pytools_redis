@@ -12,30 +12,75 @@
 # arm64- и x86_64-колёсами. Поэтому для каждого пакета с C-расширением мы
 # скачиваем оба колеса и сливаем их в universal2 через delocate-merge.
 #
+# Интерпретатор выбирается автоматически: ищется Python с Tk 8.6+ (системный
+# CLT-python несёт Tk 8.5 → пустое окно). Переопределить: PYTHON=/путь/к/python3.
+#
 # После сборки .app дополнительно: ad-hoc подпись (SIGN=1) и упаковка в .dmg
 # (DMG=1) — оба включены по умолчанию, отключаются SIGN=0 / DMG=0.
 #
-# Запуск:   bash ./build_macos.sh
-#           ARCH=arm64 bash ./build_macos.sh       # только под этот Mac (без слияния)
-#           SIGN=0 DMG=0 bash ./build_macos.sh     # только .app, без подписи и образа
+# Запуск:   bash ./build_macos.sh                   # автовыбор Python с Tk 8.6
+#           ARCH=arm64 bash ./build_macos.sh        # только под этот Mac (без слияния)
+#           SIGN=0 DMG=0 bash ./build_macos.sh      # только .app, без подписи и образа
 #           PYTHON=/opt/homebrew/bin/python3.12 bash ./build_macos.sh
 set -euo pipefail
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SRC_DIR"
 
 ARCH="${ARCH:-universal2}"            # universal2 | arm64 | x86_64
-PYTHON="${PYTHON:-python3}"
+
+# Выбор интерпретатора. Если PYTHON задан явно — берём его. Иначе ищем Python
+# с Tk 8.6+ (системный CLT-python несёт Tk 8.5 → пустое окно), приоритет —
+# universal2-сборкам с python.org.
+_tk_ok() { [ -x "$1" ] && "$1" -c 'import sys,tkinter as t; v=t.Tcl().eval("info patchlevel").split("."); sys.exit(0 if (int(v[0]),int(v[1]))>=(8,6) else 1)' 2>/dev/null; }
+if [ -z "${PYTHON:-}" ]; then
+  PYTHON=""
+  for cand in \
+      /Library/Frameworks/Python.framework/Versions/3.13/bin/python3 \
+      /Library/Frameworks/Python.framework/Versions/3.12/bin/python3 \
+      /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 \
+      "$(command -v python3.13 || true)" \
+      "$(command -v python3.12 || true)" \
+      "$([ -n "${HOMEBREW_PREFIX:-}" ] && echo "$HOMEBREW_PREFIX/bin/python3" || (command -v brew >/dev/null && echo "$(brew --prefix)/bin/python3"))" \
+      python3; do
+    [ -n "$cand" ] || continue
+    if _tk_ok "$cand"; then PYTHON="$cand"; break; fi
+  done
+  # ничего с Tk 8.6 не нашли — берём системный, дальше сработает гвард с подсказкой
+  [ -n "$PYTHON" ] || PYTHON="python3"
+  echo ">> Выбран Python: $PYTHON"
+fi
 APP_NAME="Redis Bench Visualizer"
 BUNDLE_ID="com.imsoft.redis-bench-visualizer"
 ICON="redis-bench-visualizer.icns"
 DEPS=(numpy matplotlib pillow)        # рантайм-зависимости приложения
-PYVER="3.9"; PYABI="cp39"             # под какой Python собираем колёса
 # Кандидаты платформенных тегов (pip скачает наиболее подходящее колесо).
 ARM_PLATS=(macosx_11_0_arm64 macosx_12_0_arm64 macosx_13_0_arm64 macosx_14_0_arm64)
 X86_PLATS=(macosx_10_9_x86_64 macosx_10_10_x86_64 macosx_10_12_x86_64 macosx_10_13_x86_64 macosx_10_15_x86_64 macosx_11_0_x86_64 macosx_12_0_x86_64)
 
 command -v "$PYTHON" >/dev/null || { echo "Нет интерпретатора: $PYTHON"; exit 1; }
 [ -f "$ICON" ] || { echo "Нет иконки $ICON — сгенерируйте: bash ./build_icns.sh"; exit 1; }
+
+# Версия/ABI Python берём из самого интерпретатора (для скачивания колёс).
+PYVER="$("$PYTHON" -c 'import sys;print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+PYABI="$("$PYTHON" -c 'import sys;print(f"cp{sys.version_info.major}{sys.version_info.minor}")')"
+
+# Проверка версии Tk: системный Tk 8.5 из Command Line Tools на современной
+# macOS рисует ПУСТОЕ окно. Нужен Python с Tk 8.6 (python.org или Homebrew).
+TKVER="$("$PYTHON" -c 'import tkinter; print(tkinter.Tcl().eval("info patchlevel"))' 2>/dev/null || echo "0")"
+case "$TKVER" in
+  8.6*|8.7*|9.*) echo ">> Tk $TKVER — ок." ;;
+  *)
+    echo "!! $PYTHON использует Tk $TKVER — окно приложения будет ПУСТЫМ."
+    echo "   Нужен Python с Tk 8.6+:"
+    echo "     • universal2 + Tk 8.6 — установщик с python.org (рекомендуется):"
+    echo "         https://www.python.org/downloads/macos/  → затем"
+    echo "         PYTHON=/Library/Frameworks/Python.framework/Versions/3.12/bin/python3 bash ./build_macos.sh"
+    echo "     • быстрый arm64-вариант — Homebrew:"
+    echo "         brew install python-tk"
+    echo "         ARCH=arm64 PYTHON=\$(brew --prefix)/bin/python3 bash ./build_macos.sh"
+    exit 1
+    ;;
+esac
 
 if [ "$ARCH" = "universal2" ]; then
   if ! lipo -archs "$("$PYTHON" -c 'import sys;print(sys.executable)')" 2>/dev/null | grep -q x86_64; then
@@ -136,7 +181,7 @@ fi
 # Упаковка в сжатый .dmg для раздачи одним файлом.
 if [ "${DMG:-1}" = "1" ]; then
   DMG_PATH="$SRC_DIR/dist/$APP_NAME.dmg"
-  echo ">> Сборка $DMG_PATH…"
+  echo ">> Сборка ${DMG_PATH}…"
   rm -f "$DMG_PATH"
   STAGE="$(mktemp -d)"; cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
   hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null

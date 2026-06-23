@@ -83,10 +83,14 @@ bash ./build_icns.sh                  # пересобрать redis-bench-visua
   universal2). Системный Python universal2, но numpy/matplotlib/Pillow на PyPI —
   раздельные arm64/x86_64 колёса, поэтому скрипт скачивает оба набора и сливает
   их в universal2 через `delocate-merge` (иначе COLLECT падает на не-fat .so).
-  `ARCH=arm64` пропускает слияние. После сборки — ad-hoc подпись (`SIGN=0`
-  отключает) и упаковка в `.dmg` (`DMG=0` отключает). `.icns` генерируется из SVG
-  скриптом `build_icns.sh` (qlmanage + iconutil, только macOS). Ad-hoc-подпись не
-  нотаризована — для чужих Mac нужны Developer ID + нотаризация.
+  `ARCH=arm64` пропускает слияние. Интерпретатор выбирается автоматически — ищется
+  Python с **Tk 8.6+** (`PYTHON=…` переопределяет): системный CLT-python несёт
+  Tk 8.5, из-за которого окно приложения остаётся ПУСТЫМ, поэтому нужен python.org
+  (Tk 8.6 + universal2). PYVER/PYABI для скачивания колёс берутся из выбранного
+  интерпретатора. После сборки — ad-hoc подпись (`SIGN=0` отключает) и упаковка в
+  `.dmg` (`DMG=0` отключает). `.icns` генерируется из SVG скриптом `build_icns.sh`
+  (qlmanage + iconutil, только macOS). Ad-hoc-подпись не нотаризована — для чужих
+  Mac нужны Developer ID + нотаризация (заглушка в скрипте).
 
 ---
 
@@ -168,7 +172,11 @@ Key constraints when editing:
   default). The system Python is universal2, but numpy/matplotlib/Pillow ship as
   separate arm64/x86_64 wheels on PyPI, so the script downloads both and fuses
   them into universal2 via `delocate-merge` (otherwise COLLECT fails on a non-fat
-  .so). `ARCH=arm64` skips the fusing. After the build it ad-hoc signs (`SIGN=0`
-  to skip) and packages a `.dmg` (`DMG=0` to skip). The `.icns` is generated from
-  the SVG by `build_icns.sh` (qlmanage + iconutil, macOS only). The ad-hoc
-  signature is not notarized — other Macs need a Developer ID + notarization.
+  .so). `ARCH=arm64` skips the fusing. The interpreter is auto-detected — it picks
+  a Python with **Tk 8.6+** (`PYTHON=…` overrides): the system CLT python ships
+  Tk 8.5, which makes the app window render EMPTY, so a python.org build (Tk 8.6 +
+  universal2) is required. PYVER/PYABI for the wheel downloads are derived from the
+  chosen interpreter. After the build it ad-hoc signs (`SIGN=0` to skip) and
+  packages a `.dmg` (`DMG=0` to skip). The `.icns` is generated from the SVG by
+  `build_icns.sh` (qlmanage + iconutil, macOS only). The ad-hoc signature is not
+  notarized — other Macs need a Developer ID + notarization (stub in the script).

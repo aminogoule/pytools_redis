@@ -45,16 +45,21 @@ chmod +x build_standalone.sh
 
 ## Сборка под macOS (.app, universal)
 
+Нужен Python с **Tk 8.6** — системный из Command Line Tools несёт Tk 8.5 и
+рисует **пустое окно**. Поставьте universal2-сборку с
+[python.org](https://www.python.org/downloads/macos/) (Tk 8.6 + обе
+архитектуры); скрипт сам её найдёт.
+
 ```bash
-brew install python-tk          # tkinter для Homebrew-Python; для python.org/CLT не нужен
 bash ./build_macos.sh           # → dist/Redis Bench Visualizer.app + .dmg
 ```
 
-По умолчанию собирается **universal2** (Apple Silicon + Intel): arm64- и
-x86_64-колёса зависимостей скачиваются и сливаются в universal2 через
-`delocate-merge`. Затем `.app` получает **ad-hoc подпись** и пакуется в `.dmg`.
-Флаги: `ARCH=arm64` (только под этот Mac), `SIGN=0` / `DMG=0` (отключить шаги).
-Иконку `.icns` пересобрать из SVG: `bash ./build_icns.sh`.
+Интерпретатор выбирается автоматически (ищется Python с Tk 8.6+); переопределить —
+`PYTHON=/путь/к/python3`. По умолчанию собирается **universal2** (Apple Silicon +
+Intel): arm64- и x86_64-колёса зависимостей скачиваются и сливаются в universal2
+через `delocate-merge`. Затем `.app` получает **ad-hoc подпись** и пакуется в
+`.dmg`. Флаги: `ARCH=arm64` (только под этот Mac), `SIGN=0` / `DMG=0` (отключить
+шаги). Иконку `.icns` пересобрать из SVG: `bash ./build_icns.sh`.
 
 Подпись ad-hoc годится для локального запуска; для раздачи на чужие Mac без
 предупреждений нужны Developer ID и нотаризация.
