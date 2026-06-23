@@ -43,6 +43,22 @@ chmod +x build_standalone.sh
 # результат: dist/redis-bench-visualizer
 ```
 
+## Сборка под macOS (.app, universal)
+
+```bash
+brew install python-tk          # tkinter для Homebrew-Python; для python.org/CLT не нужен
+bash ./build_macos.sh           # → dist/Redis Bench Visualizer.app + .dmg
+```
+
+По умолчанию собирается **universal2** (Apple Silicon + Intel): arm64- и
+x86_64-колёса зависимостей скачиваются и сливаются в universal2 через
+`delocate-merge`. Затем `.app` получает **ad-hoc подпись** и пакуется в `.dmg`.
+Флаги: `ARCH=arm64` (только под этот Mac), `SIGN=0` / `DMG=0` (отключить шаги).
+Иконку `.icns` пересобрать из SVG: `bash ./build_icns.sh`.
+
+Подпись ad-hoc годится для локального запуска; для раздачи на чужие Mac без
+предупреждений нужны Developer ID и нотаризация.
+
 ## Как пользоваться
 
 1. Выберите режим: **Сравнение версий** или **Анализ одной версии**.

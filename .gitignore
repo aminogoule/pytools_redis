@@ -5,6 +5,8 @@
 .claude/*
 # Сборочное окружение
 /.venv-build/
+/.venv-macos/
+/.wheels-universal2/
 .venv/
 venv/
 
