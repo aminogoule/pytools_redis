@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved.
+# Licensed under the BSD 3-Clause License. See LICENSE.md.
+#
 # Установка Redis Bench Visualizer на Manjaro/Arch:
 #  - ставит зависимости через pacman
 #  - копирует приложение в ~/.local/share/redis-bench-visualizer
@@ -18,6 +21,7 @@ sudo pacman -S --needed --noconfirm tk python-numpy python-matplotlib
 echo ">> Копирование в $APP_DIR…"
 mkdir -p "$APP_DIR" "$BIN_DIR" "$DESKTOP_DIR"
 install -m644 "$SRC_DIR/redis_bench_gui.py" "$APP_DIR/redis_bench_gui.py"
+install -m644 "$SRC_DIR/$APP_ID.png" "$APP_DIR/$APP_ID.png"
 
 echo ">> Команда запуска $BIN_DIR/$APP_ID…"
 cat > "$BIN_DIR/$APP_ID" <<EOF
@@ -33,7 +37,7 @@ Type=Application
 Name=Redis Bench Visualizer
 Comment=Парсер и графики redis-benchmark
 Exec=$BIN_DIR/$APP_ID
-Icon=utilities-system-monitor
+Icon=$APP_DIR/$APP_ID.png
 Terminal=false
 Categories=Development;Utility;Profiling;
 EOF

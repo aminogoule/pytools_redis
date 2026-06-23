@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved.
+# Licensed under the BSD 3-Clause License. See LICENSE.md.
+#
 # Сборка бинарника под glibc 2.36 (и новее).
 #
 # Почему так: PyInstaller НЕ вшивает glibc — бинарь линкуется с системной glibc

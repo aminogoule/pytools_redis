@@ -1,8 +1,10 @@
+# Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved.
+# Licensed under the BSD 3-Clause License. See LICENSE.md.
 [Desktop Entry]
 Type=Application
 Name=Redis Bench Visualizer
 Comment=Парсер и графики redis-benchmark
 Exec=python %h/.local/share/redis-bench-visualizer/redis_bench_gui.py
-Icon=utilities-system-monitor
+Icon=%h/.local/share/redis-bench-visualizer/redis-bench-visualizer.png
 Terminal=false
 Categories=Development;Utility;Profiling;

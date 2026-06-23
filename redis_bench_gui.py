@@ -9,6 +9,9 @@ Redis Bench Visualizer — десктопное GUI для анализа выв
 Зависимости: python, tk, numpy, matplotlib.
   Manjaro/Arch:  sudo pacman -S --needed tk python-numpy python-matplotlib
 Запуск:          python redis_bench_gui.py
+
+Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved.
+Licensed under the BSD 3-Clause License. See LICENSE.md.
 """
 import re
 from pathlib import Path
@@ -277,6 +280,13 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title(APP_TITLE); self.geometry("1180x820"); self.minsize(900, 640)
+        # иконка окна/панели задач — встроена base64, работает и в --onefile-сборке.
+        # ссылку держим на self, иначе PhotoImage соберёт сборщик мусора.
+        try:
+            self._icon = tk.PhotoImage(data=_ICON_B64)
+            self.iconphoto(True, self._icon)
+        except Exception:
+            pass  # без иконки приложение работает как обычно
         self.figs = {}
 
         # верхняя панель: режим + входные данные
@@ -376,6 +386,71 @@ class App(tk.Tk):
             fig.savefig(d / f"{i:02d}_{safe}.png", dpi=160, bbox_inches="tight", facecolor="white")
         self.status.config(text=f"Сохранено в {d}")
         messagebox.showinfo("Экспорт", f"Сохранено {len(self.figs)} PNG в:\n{d}")
+
+
+# Иконка приложения (PNG 64×64, буква R на фоне графиков), base64.
+# Источник: redis-bench-visualizer.svg → redis-bench-visualizer.png.
+_ICON_B64 = (
+    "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"
+    "QmCC"
+)
 
 
 def main():

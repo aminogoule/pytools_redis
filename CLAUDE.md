@@ -1,5 +1,8 @@
 # CLAUDE.md
 
+<!-- Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved. -->
+<!-- Licensed under the BSD 3-Clause License. See LICENSE.md. -->
+
 Этот файл даёт указания Claude Code (claude.ai/code) при работе с кодом в этом репозитории.
 
 ## Что это

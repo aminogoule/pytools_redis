@@ -66,3 +66,8 @@ chmod +x build_standalone.sh
 (`Summary:` → `throughput summary:` → строка из 6 чисел латентности).
 Если форк меняет формат вывода — правьте только эту функцию, графики
 работают с уже разобранными словарями `{команда: {rps, avg, p50, …}}`.
+
+## Лицензия
+
+Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved.
+Распространяется по лицензии BSD 3-Clause — см. [LICENSE.md](LICENSE.md).

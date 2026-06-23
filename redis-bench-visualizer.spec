@@ -1,4 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
+# Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved.
+# Licensed under the BSD 3-Clause License. See LICENSE.md.
 from PyInstaller.utils.hooks import collect_all
 
 datas = []

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026, Ivan S. Mamchur and IMSOFT. All rights reserved.
+# Licensed under the BSD 3-Clause License. See LICENSE.md.
+#
 # Сборка автономного одиночного бинарника (Python у конечного пользователя не нужен).
 # Manjaro/Arch.
 #
