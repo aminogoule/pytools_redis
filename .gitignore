@@ -1,0 +1,18 @@
+# Артефакты сборки PyInstaller
+/build/
+/dist/
+*.spec.bak
+
+# Сборочное окружение
+/.venv-build/
+.venv/
+venv/
+
+# Кэши Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Системные файлы ОС
+.DS_Store
+Thumbs.db

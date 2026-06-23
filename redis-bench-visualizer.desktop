@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Redis Bench Visualizer
+Comment=Парсер и графики redis-benchmark
+Exec=python %h/.local/share/redis-bench-visualizer/redis_bench_gui.py
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Development;Utility;Profiling;
