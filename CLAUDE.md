@@ -62,7 +62,9 @@ bash ./build_icns.sh                  # пересобрать redis-bench-visua
    (160 dpi).
 
 Ключевые ограничения при правках:
+
 - Бэкенд принудительно устанавливается в `TkAgg` в `main()`; бэкенд tkagg
+
   импортируется лениво внутри `_build()` и должен оставаться явным
   `--hidden-import` для PyInstaller.
 - `_clear_tabs()` не должен очищать `self.figs` — он переназначается в `_build()`, и
@@ -153,7 +155,9 @@ Three layers inside `redis_bench_gui.py`, in order:
    PNG (160 dpi).
 
 Key constraints when editing:
+
 - Backend is forced to `TkAgg` in `main()`; the tkagg backend is imported lazily
+
   inside `_build()` and must stay an explicit `--hidden-import` for PyInstaller.
 - `_clear_tabs()` must not clear `self.figs` — it's reassigned in `_build()` and
   clearing it there would wipe the figures just created.
