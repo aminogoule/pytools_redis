@@ -27,6 +27,10 @@ python redis_bench_gui.py
 
 # Сборка переносимого бинарника под glibc 2.36 (внутри контейнера debian:12)
 bash ./build_glibc236.sh              # ENGINE=podman — использовать podman вместо docker
+
+# Сборка .app под macOS (по умолчанию universal2: arm64 + x86_64)
+bash ./build_macos.sh                 # ARCH=arm64 — только под этот Mac
+bash ./build_icns.sh                  # пересобрать redis-bench-visualizer.icns из SVG
 ```
 
 Тестов, линтеров и манифеста пакета нет. Зависимости ставятся на системном уровне
@@ -74,6 +78,19 @@ bash ./build_glibc236.sh              # ENGINE=podman — использоват
 - glibc не вшивается PyInstaller'ом; бинарнику нужна glibc >= той, что на машине
   сборки. `build_glibc236.sh` собирает внутри debian:12 (glibc 2.36) для
   переносимости.
+- macOS: `build_macos.sh` собирает `.app` через PyInstaller `--windowed` с
+  `--icon redis-bench-visualizer.icns` и `--target-arch` (по умолчанию
+  universal2). Системный Python universal2, но numpy/matplotlib/Pillow на PyPI —
+  раздельные arm64/x86_64 колёса, поэтому скрипт скачивает оба набора и сливает
+  их в universal2 через `delocate-merge` (иначе COLLECT падает на не-fat .so).
+  `ARCH=arm64` пропускает слияние. Интерпретатор выбирается автоматически — ищется
+  Python с **Tk 8.6+** (`PYTHON=…` переопределяет): системный CLT-python несёт
+  Tk 8.5, из-за которого окно приложения остаётся ПУСТЫМ, поэтому нужен python.org
+  (Tk 8.6 + universal2). PYVER/PYABI для скачивания колёс берутся из выбранного
+  интерпретатора. После сборки — ad-hoc подпись (`SIGN=0` отключает) и упаковка в
+  `.dmg` (`DMG=0` отключает). `.icns` генерируется из SVG скриптом `build_icns.sh`
+  (qlmanage + iconutil, только macOS). Ad-hoc-подпись не нотаризована — для чужих
+  Mac нужны Developer ID + нотаризация (заглушка в скрипте).
 
 ---
 
@@ -103,6 +120,10 @@ python redis_bench_gui.py
 
 # Build a portable binary linked against glibc 2.36 (runs in a debian:12 container)
 bash ./build_glibc236.sh              # ENGINE=podman to use podman instead of docker
+
+# Build a macOS .app (universal2 by default: arm64 + x86_64)
+bash ./build_macos.sh                 # ARCH=arm64 to build for this Mac only
+bash ./build_icns.sh                  # regenerate redis-bench-visualizer.icns from the SVG
 ```
 
 There are no tests, linters, or a package manifest. Dependencies are installed at the
@@ -146,3 +167,16 @@ Key constraints when editing:
   venv-installed PyInstaller can see the pacman-installed numpy/matplotlib/tk.
 - glibc is not bundled by PyInstaller; a binary requires glibc >= that of the build
   machine. `build_glibc236.sh` builds inside debian:12 (glibc 2.36) for portability.
+- macOS: `build_macos.sh` builds a `.app` via PyInstaller `--windowed` with
+  `--icon redis-bench-visualizer.icns` and `--target-arch` (universal2 by
+  default). The system Python is universal2, but numpy/matplotlib/Pillow ship as
+  separate arm64/x86_64 wheels on PyPI, so the script downloads both and fuses
+  them into universal2 via `delocate-merge` (otherwise COLLECT fails on a non-fat
+  .so). `ARCH=arm64` skips the fusing. The interpreter is auto-detected — it picks
+  a Python with **Tk 8.6+** (`PYTHON=…` overrides): the system CLT python ships
+  Tk 8.5, which makes the app window render EMPTY, so a python.org build (Tk 8.6 +
+  universal2) is required. PYVER/PYABI for the wheel downloads are derived from the
+  chosen interpreter. After the build it ad-hoc signs (`SIGN=0` to skip) and
+  packages a `.dmg` (`DMG=0` to skip). The `.icns` is generated from the SVG by
+  `build_icns.sh` (qlmanage + iconutil, macOS only). The ad-hoc signature is not
+  notarized — other Macs need a Developer ID + notarization (stub in the script).
